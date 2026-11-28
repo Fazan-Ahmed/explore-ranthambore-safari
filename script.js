@@ -10,7 +10,8 @@ const SITE_CONFIG = {
 };
 
 /* EMAILJS: only the PUBLIC key goes here. Set the receiving email inside the EmailJS template.
-   Template variables used: name, mobile, date, guests, nationality, type, shift. */
+   Template variables used: name, mobile, date, guests, nationality, type, shift.
+   (guests and shift are optional: if those form fields are removed from the HTML, "-" is sent instead.) */
 const EMAILJS = { serviceId: "service_j7eskfh", templateId: "template_w6ebk2b", publicKey: "z3fhOAPPiiDGlRKJD" };
 
 const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
@@ -75,7 +76,10 @@ if (form) {
   const again = $("#again");
   if (again) again.addEventListener("click", showForm);
 
-  const FIELDS = ["name","mobile","date","guests","nationality","type","shift"];
+  // Only use the fields that actually exist in the HTML form.
+  // (guests and shift are commented out in the HTML, so they are skipped here.)
+  const FIELDS = ["name","mobile","date","guests","nationality","type","shift"].filter(k => form.elements[k]);
+  const has = k => FIELDS.includes(k);
 
   const val = () => {
     const v = Object.fromEntries(FIELDS.map(k => [k, form.elements[k].value.trim()]));
@@ -84,16 +88,29 @@ if (form) {
     const mob = v.mobile.replace(/[\s-]/g,"");
     if (!(/^[6-9]\d{9}$/.test(mob) || /^\+\d{8,15}$/.test(mob))) e.mobile = "Enter a valid 10-digit Indian mobile number, or a number with country code (e.g. +44...).";
     if (!v.date || v.date < dt.min) e.date = "Choose today or a future date.";
-    if (!(+v.guests >= 1 && +v.guests <= 20)) e.guests = "Enter 1 to 20 guests.";
+    if (has("guests") && !(+v.guests >= 1 && +v.guests <= 20)) e.guests = "Enter 1 to 20 guests.";
     if (!v.nationality) e.nationality = "Select nationality (Indian or Foreign national).";
     if (!v.type) e.type = "Select a safari type.";
-    if (!v.shift) e.shift = "Select a shift.";
-    if (v.type === "Gypsy" && +v.guests > 6) e.guests = "A Gypsy seats up to 6 guests. Please choose Canter or reduce the guests.";
+    if (has("shift") && !v.shift) e.shift = "Select a shift.";
+    if (has("guests") && v.type === "Gypsy" && +v.guests > 6) e.guests = "A Gypsy seats up to 6 guests. Please choose Canter or reduce the guests.";
     $$(".err").forEach(s => s.textContent = e[s.dataset.for] || "");
     return Object.keys(e).length ? null : v;
   };
 
-  const msg = v => `Hello, I want to enquire about a Ranthambore safari.\n\nName: ${v.name}\nSafari Date: ${v.date}\nGuests: ${v.guests}\nNationality: ${v.nationality}\nSafari Type: ${v.type}\nPreferred Shift: ${v.shift}\n\nWebsite: ${SITE_CONFIG.brandName}`;
+  const msg = v => {
+    const lines = [
+      "Hello, I want to enquire about a Ranthambore safari.",
+      "",
+      `Name: ${v.name}`,
+      `Mobile: ${v.mobile}`,
+      `Safari Date: ${v.date}`
+    ];
+    if (has("guests")) lines.push(`Guests: ${v.guests}`);
+    lines.push(`Nationality: ${v.nationality}`, `Safari Type: ${v.type}`);
+    if (has("shift")) lines.push(`Preferred Shift: ${v.shift}`);
+    lines.push("", `Website: ${SITE_CONFIG.brandName}`);
+    return lines.join("\n");
+  };
 
   $("#wa-send").addEventListener("click", () => {
     const v = val();
@@ -119,7 +136,8 @@ if (form) {
           service_id: EMAILJS.serviceId,
           template_id: EMAILJS.templateId,
           user_id: EMAILJS.publicKey,
-          template_params: v
+          // guests and shift default to "-" when those fields are not in the form
+          template_params: { guests: "-", shift: "-", ...v }
         })
       });
       if (!r.ok) throw new Error("EmailJS status " + r.status);
