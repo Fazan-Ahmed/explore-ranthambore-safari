@@ -51,7 +51,7 @@ $$(".faq details").forEach(d => d.addEventListener("toggle", () => {
 }));
 
 // Booking form
-const form = $("#enq");
+const form = $("#enq"); 
 if (form) {
   const dt = $("#date"), today = new Date();
   today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
