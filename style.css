@@ -1000,3 +1000,44 @@ input, select, textarea {
   .top-ticker { font-size: 12px; }
   .ticker-track { animation-duration: 20s; }
 }
+
+/* top contact css */
+
+.top-contact-bar {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 12px;
+  background: #173d2b;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  line-height: 1.3;
+  box-sizing: border-box;
+}
+
+.top-contact-bar a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.top-contact-bar a:hover {
+  text-decoration: underline;
+}
+
+.wa-icon {
+  color: #25D366;
+  font-size: 16px;
+}
+
+@media (max-width: 480px) {
+  .top-contact-bar {
+    gap: 10px;
+    font-size: 11px;
+    padding: 7px 4px;
+  }
+}
