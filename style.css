@@ -598,3 +598,10 @@ input, select {
 @media (max-width: 480px) {
   .top-contact-bar { gap: 10px; font-size: 11px; padding: 7px 4px }
 }
+
+/* Zone detail headings: better contrast */
+.zone-detail h4 {
+  color: #1f3d2b;
+}
+
+
